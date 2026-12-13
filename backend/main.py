@@ -11,10 +11,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/")
-def home():
-    return {"message": "GradientLab API is running"}
-
 @app.post("/calculate")
 def calculate(data: dict):
     x = data.get("x", [])
