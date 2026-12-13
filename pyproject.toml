@@ -1,3 +1,10 @@
+[project]
+name = "gradientlab"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+]
 
 [tool.vercel]
 entrypoint = "backend.main:app"
