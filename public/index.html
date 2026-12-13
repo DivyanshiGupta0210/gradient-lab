@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GradientLab | Neural Network Learning</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js" defer></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="#">gradient<span>lab</span></a>
+        <span class="tagline">An interactive neural network lab</span>
+    </header>
+
+    <main class="container">
+        <section class="intro">
+            <p class="eyebrow">LEARN BY EXPERIMENTING</p>
+            <h1>How does a neural network <span>learn?</span></h1>
+            <p>Make a prediction, measure the error, calculate gradients, and watch the network improve.</p>
+        </section>
+
+        <section class="controls panel">
+            <div>
+                <label for="learningRate">Learning rate <strong id="rateValue">0.10</strong></label>
+                <input id="learningRate" type="range" min="0.01" max="1" step="0.01" value="0.1">
+                <small>Controls how big each learning step is.</small>
+            </div>
+            <div>
+                <label for="epochCount">Training steps <strong id="epochValue">20</strong></label>
+                <input id="epochCount" type="range" min="1" max="100" step="1" value="20">
+                <small>Number of times the model learns from the dataset.</small>
+            </div>
+            <div class="control-buttons">
+                <button id="trainBtn">Train model ↗</button>
+                <button id="stepBtn" class="secondary">One step</button>
+                <button id="resetBtn" class="text-button">Reset</button>
+            </div>
+        </section>
+
+        <section class="metrics">
+            <article class="metric panel">
+                <span>Current loss</span>
+                <strong id="lossValue">9.33</strong>
+                <small>Lower is better</small>
+            </article>
+            <article class="metric panel">
+                <span>Weight (w)</span>
+                <strong id="weightValue">0.00</strong>
+                <small>Strength of the connection</small>
+            </article>
+            <article class="metric panel">
+                <span>Bias (b)</span>
+                <strong id="biasValue">0.00</strong>
+                <small>Adjusts the output</small>
+            </article>
+            <article class="metric panel">
+                <span>Training steps</span>
+                <strong id="stepsValue">0</strong>
+                <small>Updates completed</small>
+            </article>
+        </section>
+
+        <section class="panel section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">01 / FORWARD PASS</p>
+                    <h2>Make a prediction</h2>
+                </div>
+                <span class="pill">Input → Output</span>
+            </div>
+
+            <div class="network" id="network">
+                <div class="neuron">
+                    <span>Input</span>
+                    <strong>x</strong>
+                    <small>1, 2, 3</small>
+                </div>
+                <div class="connection">
+                    <span id="weightLabel">w = 0.00</span>
+                    <div class="line"></div>
+                    <span id="biasLabel">b = 0.00</span>
+                </div>
+                <div class="neuron output-neuron">
+                    <span>Prediction</span>
+                    <strong>ŷ</strong>
+                    <small id="predictionLabel">0, 0, 0</small>
+                </div>
+            </div>
+
+            <p class="formula">ŷ = wx + b</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Input (x)</th><th>Actual (y)</th><th>Predicted (ŷ)</th><th>Error</th></tr>
+                    </thead>
+                    <tbody id="dataRows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="two-column">
+            <article class="panel section">
+                <p class="eyebrow">02 / MEASURE THE MISTAKE</p>
+                <h2>Loss</h2>
+                <p>Loss measures how far the predictions are from the actual answers.</p>
+                <div class="formula">L = average of (ŷ − y)²</div>
+                <p class="explanation" id="lossExplanation"></p>
+            </article>
+
+            <article class="panel section">
+                <p class="eyebrow">03 / BACKPROPAGATION</p>
+                <h2>Find the gradients</h2>
+                <p>Gradients tell us how the loss changes when a parameter changes.</p>
+                <div class="gradient-row">
+                    <span>Weight gradient (dw)</span><strong id="dwValue">0.00</strong>
+                </div>
+                <div class="gradient-row">
+                    <span>Bias gradient (db)</span><strong id="dbValue">0.00</strong>
+                </div>
+                <p class="explanation" id="gradientExplanation"></p>
+            </article>
+        </section>
+
+        <section class="panel section">
+            <p class="eyebrow">04 / GRADIENT DESCENT</p>
+            <h2>Take a learning step</h2>
+            <p>Move the weight and bias in the direction that reduces the loss.</p>
+            <div class="update-grid">
+                <div class="update-card">
+                    <span>New weight</span>
+                    <strong id="newWeight">0.00</strong>
+                    <small id="weightCalculation"></small>
+                </div>
+                <div class="update-card">
+                    <span>New bias</span>
+                    <strong id="newBias">0.00</strong>
+                    <small id="biasCalculation"></small>
+                </div>
+            </div>
+            <div class="teacher-note" id="teacherNote">
+                Start training to see how the parameters change.
+            </div>
+        </section>
+
+        <section class="panel section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">05 / LEARNING OVER TIME</p>
+                    <h2>Loss curve</h2>
+                </div>
+                <span class="pill">Loss vs. training step</span>
+            </div>
+            <div class="chart-wrap">
+                <svg id="lossChart" viewBox="0 0 700 260" role="img" aria-label="Loss over training steps"></svg>
+            </div>
+            <p class="explanation" id="chartExplanation">Train the model to draw its loss curve.</p>
+        </section>
+
+        <section class="panel section glossary">
+            <p class="eyebrow">YOUR MINI GUIDE</p>
+            <h2>Remember the difference</h2>
+            <div class="glossary-grid">
+                <div><strong>Forward propagation</strong><p>Make a prediction using current parameters.</p></div>
+                <div><strong>Loss</strong><p>Measure how wrong the prediction is.</p></div>
+                <div><strong>Backpropagation</strong><p>Calculate gradients that explain how parameters affect the loss.</p></div>
+                <div><strong>Gradient descent</strong><p>Use the gradients to update the parameters.</p></div>
+            </div>
+        </section>
+
+        
+        <section class="panel section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">06 / EXPLORE IN 3D</p>
+                    <h2>The loss landscape</h2>
+                    <p>Watch gradient descent travel downhill toward the minimum in.</p>
+                </div>
+                <span class="pill">Interactive 3D</span>
+            </div>
+
+            <div class="landscape-controls">
+                <label for="landscapeRate">
+                    Learning rate <strong id="landscapeRateValue">0.10</strong>
+                </label>
+                <input id="landscapeRate" type="range"
+                    min="0.01" max="0.30" step="0.01" value="0.10">
+
+                <div class="control-buttons">
+                    <button id="landscapePlay">▶ Run descent</button>
+                    <button id="landscapeStep" class="secondary">One step</button>
+                    <button id="landscapeReset" class="text-button">Reset path</button>
+                </div>
+            </div>
+
+            <div id="landscapePlot" class="landscape-plot"></div>
+
+            <div class="landscape-stats">
+                <div class="update-card">
+                    <span>Parameter 1 (x)</span>
+                    <strong id="landX">2.50</strong>
+                </div>
+                <div class="update-card">
+                    <span>Parameter 2 (y)</span>
+                    <strong id="landY">2.00</strong>
+                </div>
+                <div class="update-card">
+                    <span>Current loss</span>
+                    <strong id="landLoss">10.25</strong>
+                </div>
+            </div>
+
+            <div class="teacher-note" id="landscapeExplanation">
+                The red dot is the starting point. Run gradient descent to watch it move toward the green star.
+            </div>
+        </section>
+
+
+        <footer>gradientlab · Small steps, smarter models.</footer>
+    </main>
+</body>
+</html>
